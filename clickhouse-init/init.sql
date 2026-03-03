@@ -1,0 +1,99 @@
+-- -- 1. Сырые данные (для детального анализа)
+-- CREATE TABLE page_views_raw
+-- (
+--     event_date    Date DEFAULT today(),
+--     event_time    DateTime64(3, 'UTC'),
+--     page_id       String,
+--     user_id       String,
+--     duration_ms   UInt32,
+--     user_agent    String,
+--     ip_address    IPv6,
+--     region        LowCardinality(String),
+--     is_bounce     UInt8,
+--     kafka_offset  Int64,
+--     kafka_partition Int32,
+--     processed_time DateTime DEFAULT now()
+-- ) ENGINE = MergeTree()
+-- PARTITION BY toYYYYMM(event_date)
+-- ORDER BY (event_date, page_id, user_id)
+-- TTL event_date + INTERVAL 30 DAY
+-- SETTINGS index_granularity = 8192;
+
+-- -- 2. Агрегированные данные (минутные срезы)
+-- CREATE TABLE page_views_agg_minute
+-- (
+--     window_start  DateTime,
+--     page_id       String,
+--     view_count    AggregateFunction(sum, UInt64),
+--     total_duration AggregateFunction(sum, UInt64),
+--     unique_users  AggregateFunction(uniq, String),
+--     bounce_count  AggregateFunction(sum, UInt8)
+-- ) ENGINE = AggregatingMergeTree()
+-- PARTITION BY toYYYYMM(window_start)
+-- ORDER BY (window_start, page_id)
+-- TTL window_start + INTERVAL 7 DAY;
+
+-- -- 3. Агрегированные данные (часовые срезы - роллинг из минутных)
+-- CREATE TABLE page_views_agg_hour
+-- (
+--     window_start  DateTime,
+--     page_id       String,
+--     view_count    UInt64,
+--     avg_duration  Float32,
+--     unique_users  UInt64,
+--     bounce_rate   Float32
+-- ) ENGINE = SummingMergeTree()
+-- ORDER BY (window_start, page_id);
+
+-- -- 4. Dead Letter Queue для ошибок
+-- CREATE TABLE processing_errors
+-- (
+--     error_time    DateTime,
+--     raw_message   String,
+--     error_reason  String,
+--     kafka_offset  Int64,
+--     kafka_partition Int32
+-- ) ENGINE = MergeTree()
+-- ORDER BY (error_time);
+
+-- -- 1. MV для минутной агрегации (из сырых данных)
+-- CREATE MATERIALIZED VIEW page_views_raw_to_minute
+-- TO page_views_agg_minute
+-- AS
+-- SELECT
+--     toStartOfMinute(event_time) AS window_start,
+--     page_id,
+--     sumState(1) as view_count,
+--     sumState(duration_ms) as total_duration,
+--     uniqState(user_id) as unique_users,
+--     sumState(is_bounce) as bounce_count
+-- FROM page_views_raw
+-- GROUP BY window_start, page_id;
+
+-- -- 2. MV для часовой агрегации (из минутной)
+-- CREATE MATERIALIZED VIEW page_views_minute_to_hour
+-- TO page_views_agg_hour
+-- AS
+-- SELECT
+--     toStartOfHour(window_start) AS window_start,
+--     page_id,
+--     sum(view_count) as view_count,
+--     sum(total_duration) / sum(view_count) as avg_duration,
+--     uniq(unique_users) as unique_users,
+--     sum(bounce_count) * 100.0 / sum(view_count) as bounce_rate
+-- FROM page_views_agg_minute
+-- GROUP BY window_start, page_id;
+
+-- -- 3. MV для фильтрации ошибок в DLQ
+-- CREATE MATERIALIZED VIEW errors_mv
+-- TO processing_errors
+-- AS
+-- SELECT
+--     now() as error_time,
+--     -- Здесь предполагается, что есть поле с исходным сообщением
+--     raw_message,
+--     'validation_error' as error_reason,
+--     kafka_offset,
+--     kafka_partition
+-- FROM page_views_raw
+-- WHERE page_id = '' OR duration_ms <= 0;

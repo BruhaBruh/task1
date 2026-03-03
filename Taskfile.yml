@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+vars: {}
+
+tasks:
+  tidy-producer:
+    desc: Run go mod tidy and go mod download on producer module
+    dir: '{{.USER_WORKING_DIR}}/producer'
+    cmds:
+      - go mod tidy
+      - go mod download
+    silent: true
+  run-producer:
+    desc: Run producer
+    dir: '{{.USER_WORKING_DIR}}/producer'
+    cmds:
+      - go run ./cmd/main.go
+    deps:
+      - tidy-producer
+    silent: true
+  docker-up:
+    desc: Run docker compose up -d
+    cmds:
+      - docker compose up -d
+    silent: true
+  docker-down:
+    desc: Run docker compose down
+    cmds:
+      - docker compose down
+    silent: true
+  docker-rm-volumes:
+    desc: Run docker compose down -v
+    cmds:
+      - docker compose down -v
+    silent: true
