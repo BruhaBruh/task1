@@ -18,6 +18,7 @@ import (
 	"github.com/BruhaBruh/producer/internal/strategy"
 	"github.com/BruhaBruh/producer/pkg/utils/app"
 	"github.com/BruhaBruh/producer/pkg/utils/lifecycle"
+	"github.com/prometheus/client_golang/prometheus"
 )
 
 type App struct {
@@ -43,7 +44,14 @@ func New(cfg *config.Config, logger *slog.Logger) *App {
 func (a *App) Start(ctx context.Context) error {
 	eventGenerator := generator.New(&a.cfg.Generator)
 
-	appMetrics := metrics.New()
+	if a.cfg.ServiceName != "" {
+		prometheus.DefaultRegisterer = prometheus.WrapRegistererWith(
+			prometheus.Labels{"service": a.cfg.ServiceName},
+			prometheus.DefaultRegisterer,
+		)
+	}
+
+	appMetrics := metrics.New(prometheus.DefaultRegisterer)
 
 	partitionStrategy, err := strategy.NewPartitionStrategy(strategy.PartitionStrategyType(a.cfg.PartitionStrategy))
 	if err != nil {

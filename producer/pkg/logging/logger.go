@@ -6,18 +6,20 @@ import (
 )
 
 const (
-	defaultLevel      = slog.LevelInfo
-	defaultAddSource  = true
-	defaultIsJSON     = true
-	defaultSetDefault = true
+	defaultLevel       = slog.LevelInfo
+	defaultServiceName = ""
+	defaultAddSource   = true
+	defaultIsJSON      = true
+	defaultSetDefault  = true
 )
 
 func New(opts ...LoggerOption) *slog.Logger {
 	config := &LoggerOptions{
-		Level:      defaultLevel,
-		AddSource:  defaultAddSource,
-		IsJSON:     defaultIsJSON,
-		SetDefault: defaultSetDefault,
+		Level:       defaultLevel,
+		ServiceName: defaultServiceName,
+		AddSource:   defaultAddSource,
+		IsJSON:      defaultIsJSON,
+		SetDefault:  defaultSetDefault,
 	}
 
 	for _, opt := range opts {
@@ -35,6 +37,9 @@ func New(opts ...LoggerOption) *slog.Logger {
 	}
 
 	logger := slog.New(h)
+	if config.ServiceName != "" {
+		logger = logger.With(slog.String("service", config.ServiceName))
+	}
 
 	if config.SetDefault {
 		slog.SetDefault(logger)

@@ -3,10 +3,11 @@ package logging
 import "log/slog"
 
 type LoggerOptions struct {
-	Level      slog.Level
-	AddSource  bool
-	IsJSON     bool
-	SetDefault bool
+	Level       slog.Level
+	ServiceName string
+	AddSource   bool
+	IsJSON      bool
+	SetDefault  bool
 }
 
 type LoggerOption func(*LoggerOptions)
@@ -19,6 +20,12 @@ func WithLevel(level string) LoggerOption {
 		}
 
 		o.Level = l
+	}
+}
+
+func WithServiceName(serviceName string) LoggerOption {
+	return func(o *LoggerOptions) {
+		o.ServiceName = serviceName
 	}
 }
 

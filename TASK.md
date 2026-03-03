@@ -102,7 +102,7 @@ ClickHouse схема
 
 Таблицы:
 
-sql
+```sql
 -- 1. Сырые данные (для детального анализа)
 CREATE TABLE page_views_raw
 (
@@ -161,9 +161,6 @@ CREATE TABLE processing_errors
 ) ENGINE = MergeTree()
 ORDER BY (error_time);
 
-Материализованные представления:
-
-sql
 -- 1. MV для минутной агрегации (из сырых данных)
 CREATE MATERIALIZED VIEW page_views_raw_to_minute
 TO page_views_agg_minute
@@ -205,3 +202,4 @@ SELECT
     kafka_partition
 FROM page_views_raw
 WHERE page_id = '' OR duration_ms <= 0;
+```

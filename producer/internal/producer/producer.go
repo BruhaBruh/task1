@@ -182,9 +182,6 @@ func (p *producer) SendSync(msg *kafka.Message) error {
 }
 
 func (p *producer) SendAsync(msg *kafka.Message) {
-	msg.Opaque = &meta{
-		timestamp: time.Now(),
-	}
 	p.batcher.Collect(msg)
 }
 
@@ -201,6 +198,9 @@ func (p *producer) IsReady(ctx context.Context) bool {
 }
 
 func (p *producer) produce(msg *kafka.Message) {
+	msg.Opaque = &meta{
+		timestamp: time.Now(),
+	}
 	operation := func() (struct{}, error) {
 		err := p.kafka.Produce(msg, nil)
 		if err != nil {

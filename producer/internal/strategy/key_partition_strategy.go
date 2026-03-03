@@ -2,6 +2,7 @@ package strategy
 
 import (
 	"hash/fnv"
+	"math"
 
 	"github.com/confluentinc/confluent-kafka-go/v2/kafka"
 )
@@ -21,5 +22,6 @@ func (s *keyPartitionStrategy) GetPartition(key []byte, numPartitions int) int32
 	h.Write(key)
 	hash := h.Sum32()
 
-	return int32(hash) % int32(numPartitions)
+	absolute := math.Abs(float64(int32(hash) % int32(numPartitions)))
+	return int32(absolute)
 }

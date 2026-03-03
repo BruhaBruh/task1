@@ -340,3 +340,6 @@ main
 config.env
 req.http
 logs/
+
+# Grafana Dashboards
+!aggregator-dashboard.json

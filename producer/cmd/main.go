@@ -19,6 +19,7 @@ func main() {
 	}
 
 	logger = logging.New(
+		logging.WithServiceName(cfg.ServiceName),
 		logging.WithLevel(cfg.Logger.Level),
 		logging.WithAddSource(cfg.Logger.WithSource),
 		logging.WithIsJSON(cfg.Logger.IsJSON),

@@ -1,6 +1,7 @@
 package strategy
 
 import (
+	"math"
 	"sync/atomic"
 )
 
@@ -15,5 +16,7 @@ func newRoundRobinPartitionStrategy() *roundRobinPartitionStrategy {
 func (s *roundRobinPartitionStrategy) GetPartition(key []byte, numPartitions int) int32 {
 	partition := s.counter.Load() % uint32(numPartitions)
 	s.counter.Add(1)
-	return int32(partition)
+
+	absolute := math.Abs(float64(partition))
+	return int32(absolute)
 }
