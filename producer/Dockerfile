@@ -28,6 +28,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends librdkafka1 && 
 RUN chown appuser:appuser /app/producer
 USER appuser
 
-EXPOSE 3000
+EXPOSE 8080
 
 CMD ["/app/producer"]

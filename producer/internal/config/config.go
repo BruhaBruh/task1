@@ -11,7 +11,7 @@ import (
 
 type Config struct {
 	ServiceName       string `env:"SERVICE_NAME" envDefault:""`
-	Port              uint16 `env:"PORT" envDefault:"3000" validate:"port"`
+	Port              uint16 `env:"PORT" envDefault:"8080" validate:"port"`
 	PartitionStrategy string `env:"PARTITION_STRATEGY" envDefault:"key" validate:"oneof=key round-robin random"`
 	Kafka             KafkaConfig
 	Generator         GeneratorConfig
