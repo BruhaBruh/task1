@@ -10,28 +10,28 @@ import (
 )
 
 type ProducerOptions struct {
-	logger              *slog.Logger
-	topic               string
-	waitTopicTimeout    time.Duration
-	sendSyncTimeout     time.Duration
-	metrics             Metrics
-	batcherOpts         []BatcherOption
-	deliveryHandlerOpts []DeliveryHandlerOption
-	kafka               *kafka.ConfigMap
+	Logger              *slog.Logger
+	Topic               string
+	WaitTopicTimeout    time.Duration
+	SendSyncTimeout     time.Duration
+	Metrics             Metrics
+	BatcherOpts         []BatcherOption
+	DeliveryHandlerOpts []DeliveryHandlerOption
+	Kafka               *kafka.ConfigMap
 }
 
 type ProducerOption func(*ProducerOptions)
 
 func (o *ProducerOptions) isValid() error {
-	if o.topic == "" {
+	if o.Topic == "" {
 		return errors.New("invalid topic")
 	}
 
-	if o.kafka == nil {
+	if o.Kafka == nil {
 		return errors.New("kafka config is nil")
 	}
 
-	rawBrokers, err := o.kafka.Get("bootstrap.servers", "")
+	rawBrokers, err := o.Kafka.Get("bootstrap.servers", "")
 	if err != nil {
 		return errors.New("brokers is not set")
 	}
@@ -48,32 +48,32 @@ func (o *ProducerOptions) isValid() error {
 
 func WithProducerLogger(logger *slog.Logger) ProducerOption {
 	return func(o *ProducerOptions) {
-		o.logger = logger
+		o.Logger = logger
 		WithProducerDeliveryHandlerOpts(WithDeliveryHandlerLogger(logger))(o)
 	}
 }
 
 func WithProducerTopic(topic string) ProducerOption {
 	return func(o *ProducerOptions) {
-		o.topic = topic
+		o.Topic = topic
 	}
 }
 
 func WithProducerWaitTopicTimeout(value time.Duration) ProducerOption {
 	return func(o *ProducerOptions) {
-		o.waitTopicTimeout = value
+		o.WaitTopicTimeout = value
 	}
 }
 
 func WithProducerSendSyncTimeout(value time.Duration) ProducerOption {
 	return func(o *ProducerOptions) {
-		o.sendSyncTimeout = value
+		o.SendSyncTimeout = value
 	}
 }
 
 func WithProducerMetrics(metrics Metrics) ProducerOption {
 	return func(o *ProducerOptions) {
-		o.metrics = metrics
+		o.Metrics = metrics
 		WithProducerBatcherOpts(WithBatcherMetrics(metrics))(o)
 		WithProducerDeliveryHandlerOpts(WithDeliveryHandlerMetrics(metrics))(o)
 	}
@@ -81,25 +81,25 @@ func WithProducerMetrics(metrics Metrics) ProducerOption {
 
 func WithProducerBatcherOpts(opts ...BatcherOption) ProducerOption {
 	return func(o *ProducerOptions) {
-		o.batcherOpts = append(o.batcherOpts, opts...)
+		o.BatcherOpts = append(o.BatcherOpts, opts...)
 	}
 }
 
 func WithProducerDeliveryHandlerOpts(opts ...DeliveryHandlerOption) ProducerOption {
 	return func(o *ProducerOptions) {
-		o.deliveryHandlerOpts = append(o.deliveryHandlerOpts, opts...)
+		o.DeliveryHandlerOpts = append(o.DeliveryHandlerOpts, opts...)
 	}
 }
 
 func WithProducerKafkaConfigMap(config *kafka.ConfigMap) ProducerOption {
 	return func(o *ProducerOptions) {
-		o.kafka = config
+		o.Kafka = config
 	}
 }
 
 func WithProducerKafkaConfigMapFn(fn func(*kafka.ConfigMap) *kafka.ConfigMap) ProducerOption {
 	return func(o *ProducerOptions) {
-		o.kafka = fn(o.kafka)
+		o.Kafka = fn(o.Kafka)
 	}
 }
 

@@ -23,6 +23,28 @@ x-producer-env: &producer-env
   LOG_SOURCE: true
   LOG_JSON: true
 
+x-consumer-env: &consumer-env
+  SERVICE_NAME: consumer
+  # comma separated
+  KAFKA_BROKERS: kafka:29092
+  KAFKA_TOPIC: page_views
+  KAFKA_GROUP_ID: consumer
+  # comma separated
+  CLICKHOUSE_ADDR: clickhouse:9000
+  CLICKHOUSE_DATABASE: default
+  CLICKHOUSE_USERNAME: default
+  CLICKHOUSE_PASSWORD: ""
+  # one of [batch time-based hybrid]
+  POLL_MODE: hybrid
+  # must be greater than one
+  POLL_BATCH_SIZE: 500
+  # must be greater than zero
+  POLL_TIMEOUT_MS: 5000
+  # one of [debug info warn error]
+  LOG_LEVEL: info
+  LOG_SOURCE: true
+  LOG_JSON: true
+
 x-deploy: &deploy
   restart: on-failure
   networks:
@@ -78,7 +100,7 @@ x-clickhouse: &clickhouse
     image: clickhouse/clickhouse-server:latest-alpine
     container_name: clickhouse
     environment:
-      CLICKHOUSE_DB: analytics
+      CLICKHOUSE_DB: default
       CLICKHOUSE_USER: default
       CLICKHOUSE_PASSWORD: ""
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
@@ -86,10 +108,11 @@ x-clickhouse: &clickhouse
       - "8123:8123"
       - "9000:9000"
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 -O /dev/null http://127.0.0.1:8123/ping || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 30s
     volumes:
       - clickhouse-data:/var/lib/clickhouse
       - clickhouse-logs:/var/log/clickhouse-server
@@ -119,7 +142,7 @@ x-observability: &observability
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
-      GF_INSTALL_PLUGINS: grafana-clock-panel,grafana-simple-json-datasource
+      GF_INSTALL_PLUGINS: grafana-clock-panel,grafana-simple-json-datasource,grafana-clickhouse-datasource
     ports:
       - "3000:3000"
     volumes:
@@ -148,10 +171,32 @@ services:
         condition: service_healthy
     environment:
       <<: *producer-env
-    profiles:
-      - with-producer
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/health/live"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 -O /dev/null http://127.0.0.1:8080/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+  consumer:
+    <<: *deploy
+    build:
+      context: ./consumer
+      dockerfile: Dockerfile
+    container_name: consumer
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      kafka:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    environment:
+      <<: *consumer-env
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 -O /dev/null http://127.0.0.1:8080/health/live || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5

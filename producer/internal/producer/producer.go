@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"sync"
 	"sync/atomic"
 	"time"
 
@@ -28,18 +27,16 @@ type producer struct {
 	deliveryHandler  *deliveryHandler
 	partitionSize    atomic.Int32
 	kafka            *kafka.Producer
-
-	wg sync.WaitGroup
 }
 
 func NewProducer(opts ...ProducerOption) (*producer, error) {
 	config := &ProducerOptions{
-		logger:              slog.Default(),
-		waitTopicTimeout:    defaultProducerWaitTopicTimeout,
-		sendSyncTimeout:     defaultProducerSendSyncTimeout,
-		batcherOpts:         make([]BatcherOption, 0, 3),
-		deliveryHandlerOpts: make([]DeliveryHandlerOption, 0, 2),
-		kafka: &kafka.ConfigMap{
+		Logger:              slog.Default(),
+		WaitTopicTimeout:    defaultProducerWaitTopicTimeout,
+		SendSyncTimeout:     defaultProducerSendSyncTimeout,
+		BatcherOpts:         make([]BatcherOption, 0, 3),
+		DeliveryHandlerOpts: make([]DeliveryHandlerOption, 0, 2),
+		Kafka: &kafka.ConfigMap{
 			"acks":                         "all",
 			"retries":                      0,
 			"message.timeout.ms":           10_000,
@@ -57,22 +54,22 @@ func NewProducer(opts ...ProducerOption) (*producer, error) {
 		return nil, errors.Join(ErrInvalidProducerOptions, err)
 	}
 
-	kafkaProducer, err := kafka.NewProducer(config.kafka)
+	kafkaProducer, err := kafka.NewProducer(config.Kafka)
 	if err != nil {
 		return nil, errors.Join(ErrFailedToCreateKafkaProducer, err)
 	}
 
 	producer := &producer{
-		logger:           config.logger,
-		topic:            config.topic,
-		waitTopicTimeout: config.waitTopicTimeout,
-		sendSyncTimeout:  config.sendSyncTimeout,
-		metrics:          config.metrics,
+		logger:           config.Logger,
+		topic:            config.Topic,
+		waitTopicTimeout: config.WaitTopicTimeout,
+		sendSyncTimeout:  config.SendSyncTimeout,
+		metrics:          config.Metrics,
 		kafka:            kafkaProducer,
 	}
 
-	batcherOpts := make([]BatcherOption, 0, len(config.batcherOpts)+1)
-	batcherOpts = append(batcherOpts, config.batcherOpts...)
+	batcherOpts := make([]BatcherOption, 0, len(config.BatcherOpts)+1)
+	batcherOpts = append(batcherOpts, config.BatcherOpts...)
 	batcherOpts = append(batcherOpts, withBatcherKafkaProduceFn(producer.produce))
 
 	batcher, err := newBatcher(batcherOpts...)
@@ -81,8 +78,8 @@ func NewProducer(opts ...ProducerOption) (*producer, error) {
 	}
 	producer.batcher = batcher
 
-	deliveryHandlerOpts := make([]DeliveryHandlerOption, 0, len(config.deliveryHandlerOpts)+1)
-	deliveryHandlerOpts = append(deliveryHandlerOpts, config.deliveryHandlerOpts...)
+	deliveryHandlerOpts := make([]DeliveryHandlerOption, 0, len(config.DeliveryHandlerOpts)+1)
+	deliveryHandlerOpts = append(deliveryHandlerOpts, config.DeliveryHandlerOpts...)
 	deliveryHandlerOpts = append(deliveryHandlerOpts, withDeliveryHandlerKafkaProducer(kafkaProducer))
 
 	deliveryHandler, err := newDeliveryHandler(deliveryHandlerOpts...)
@@ -95,20 +92,15 @@ func NewProducer(opts ...ProducerOption) (*producer, error) {
 }
 
 func (p *producer) Start(ctx context.Context) error {
-	ctx, cancel := context.WithTimeout(ctx, p.waitTopicTimeout)
-	defer cancel()
+	timeoutCtx, timeoutCtxCancel := context.WithTimeout(ctx, p.waitTopicTimeout)
+	defer timeoutCtxCancel()
 
-	if err := p.waitForTopic(ctx); err != nil {
+	if err := p.waitForTopic(timeoutCtx); err != nil {
 		return errors.Join(ErrTopicIsUnavailable, err)
 	}
 
-	p.wg.Go(func() {
-		p.batcher.Start(ctx)
-	})
-
-	p.wg.Go(func() {
-		p.deliveryHandler.Start(ctx)
-	})
+	p.batcher.Start(ctx)
+	p.deliveryHandler.Start(ctx)
 
 	return nil
 }
@@ -116,8 +108,6 @@ func (p *producer) Start(ctx context.Context) error {
 func (p *producer) Stop(ctx context.Context) error {
 	p.batcher.Stop(ctx)
 	p.deliveryHandler.Stop(ctx)
-
-	p.wg.Wait()
 
 	p.kafka.Flush(5000)
 	p.kafka.Close()

@@ -8,10 +8,10 @@ import (
 )
 
 type BatcherOptions struct {
-	enabled bool
-	size    int
-	timeout time.Duration
-	metrics Metrics
+	Enabled bool
+	Size    int
+	Timeout time.Duration
+	Metrics Metrics
 
 	produceFn func(*kafka.Message)
 }
@@ -32,25 +32,25 @@ func WithBatcherEnabled(value ...bool) BatcherOption {
 		enabled = value[0]
 	}
 	return func(o *BatcherOptions) {
-		o.enabled = enabled
+		o.Enabled = enabled
 	}
 }
 
 func WithBatcherSize(size int) BatcherOption {
 	return func(o *BatcherOptions) {
-		o.size = size
+		o.Size = size
 	}
 }
 
 func WithBatcherTimeout(timeout time.Duration) BatcherOption {
 	return func(o *BatcherOptions) {
-		o.timeout = timeout
+		o.Timeout = timeout
 	}
 }
 
 func WithBatcherMetrics(metrics Metrics) BatcherOption {
 	return func(o *BatcherOptions) {
-		o.metrics = metrics
+		o.Metrics = metrics
 	}
 }
 

@@ -8,8 +8,8 @@ import (
 )
 
 type DeliveryHandlerOptions struct {
-	logger  *slog.Logger
-	metrics Metrics
+	Logger  *slog.Logger
+	Metrics Metrics
 
 	kafka *kafka.Producer
 }
@@ -26,12 +26,12 @@ func (o *DeliveryHandlerOptions) isValid() error {
 
 func WithDeliveryHandlerLogger(logger *slog.Logger) DeliveryHandlerOption {
 	return func(o *DeliveryHandlerOptions) {
-		o.logger = logger
+		o.Logger = logger
 	}
 }
 func WithDeliveryHandlerMetrics(metrics Metrics) DeliveryHandlerOption {
 	return func(o *DeliveryHandlerOptions) {
-		o.metrics = metrics
+		o.Metrics = metrics
 	}
 }
 

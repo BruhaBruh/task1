@@ -28,6 +28,570 @@
         "x": 0,
         "y": 0
       },
+      "id": 23,
+      "panels": [],
+      "title": "ClickHouse",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "id": 28,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.97,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "auto",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.14.0",
+          "queryType": "table",
+          "rawSql": "SELECT\n    page_id,\n    sumMerge(view_count)    AS `Просмотры`,\n    uniqMerge(unique_users) AS `Уникальные пользователи`\nFROM page_views_agg_hour\nWHERE $__timeFilter(window_start) AND page_id != ''\nGROUP BY page_id\nORDER BY `Просмотры` DESC\nLIMIT 10;",
+          "refId": "A"
+        }
+      ],
+      "title": "Статистика просмотров по страницам",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 5,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "displayName": "${__field.labels.page_id}",
+          "mappings": [],
+          "min": 0,
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "reqpm"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "id": 24,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 0,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.14.0",
+          "queryType": "timeseries",
+          "rawSql": "SELECT\n    window_start                AS time,\n    page_id,\n    sumMerge(view_count)        AS value\nFROM page_views_agg_minute\nWHERE $__timeFilter(window_start) AND page_id != ''\nGROUP BY time, page_id\nORDER BY time ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Просмотры (req/m)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "id": 25,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.14.0",
+          "queryType": "table",
+          "rawSql": "SELECT\n    sumMerge(view_count)                        AS `Просмотров`,\n    uniqMerge(unique_users)                     AS `Уникальных пользователей`\nFROM page_views_agg_hour\nWHERE $__timeFilter(window_start) AND page_id != '';",
+          "refId": "A"
+        }
+      ],
+      "title": "Статистика",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 3600000,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 1,
+            "scaleDistribution": {
+              "log": 2,
+              "type": "symlog"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "opm"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "id": 29,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.14.0",
+          "queryType": "table",
+          "rawSql": "SELECT\n    toStartOfMinute(error_time) AS time,\n    count()                     AS errors\nFROM processing_errors\nWHERE $__timeFilter(error_time)\nGROUP BY time\nORDER BY time ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Кол-во ошибок",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 13
+      },
+      "id": 26,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.14.0",
+          "queryType": "table",
+          "rawSql": "SELECT\n    sumMerge(total_duration) / 1000 / sumMerge(view_count) AS avg_duration_ms\nFROM page_views_agg_hour\nWHERE $__timeFilter(window_start) AND page_id != '';",
+          "refId": "A"
+        }
+      ],
+      "title": "Среднее время просмотра",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 13
+      },
+      "id": 27,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.14.0",
+          "queryType": "table",
+          "rawSql": "SELECT\n    sumMerge(bounce_count) / sumMerge(view_count) AS bounce_rate_pct\nFROM page_views_agg_hour\nWHERE $__timeFilter(window_start) AND page_id != '';",
+          "refId": "A"
+        }
+      ],
+      "title": "Процент Bounce'ов",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
       "id": 9,
       "panels": [],
       "title": "Producer",
@@ -62,7 +626,7 @@
         "h": 5,
         "w": 6,
         "x": 0,
-        "y": 1
+        "y": 18
       },
       "id": 1,
       "options": {
@@ -91,7 +655,7 @@
           },
           "editorMode": "builder",
           "exemplar": false,
-          "expr": "increase(kafka_producer_sent_total{service=\"producer\"}[$__range])",
+          "expr": "increase(kafka_producer_sent_total{instance=\"$producer_instance\"}[$__range])",
           "format": "heatmap",
           "instant": false,
           "interval": "",
@@ -133,7 +697,7 @@
         "h": 5,
         "w": 3,
         "x": 6,
-        "y": 1
+        "y": 18
       },
       "id": 2,
       "options": {
@@ -162,7 +726,7 @@
           },
           "editorMode": "builder",
           "exemplar": false,
-          "expr": "increase(kafka_producer_duplicates_total{service=\"producer\"}[$__range])",
+          "expr": "increase(kafka_producer_duplicates_total{instance=\"$producer_instance\"}[$__range])",
           "format": "heatmap",
           "instant": false,
           "interval": "",
@@ -204,7 +768,7 @@
         "h": 5,
         "w": 3,
         "x": 9,
-        "y": 1
+        "y": 18
       },
       "id": 3,
       "options": {
@@ -233,7 +797,7 @@
           },
           "editorMode": "builder",
           "exemplar": false,
-          "expr": "increase(kafka_producer_duplicates_total{service=\"producer\"}[$__range]) / (increase(kafka_producer_sent_total{service=\"producer\"}[$__range]))",
+          "expr": "increase(kafka_producer_duplicates_total{instance=\"$producer_instance\"}[$__range]) / (increase(kafka_producer_sent_total{instance=\"$producer_instance\"}[$__range]))",
           "format": "heatmap",
           "instant": false,
           "interval": "",
@@ -275,7 +839,7 @@
         "h": 5,
         "w": 3,
         "x": 12,
-        "y": 1
+        "y": 18
       },
       "id": 4,
       "options": {
@@ -304,7 +868,7 @@
           },
           "editorMode": "builder",
           "exemplar": false,
-          "expr": "increase(kafka_producer_errors_total{service=\"producer\"}[$__range])",
+          "expr": "increase(kafka_producer_errors_total{instance=\"$producer_instance\"}[$__range])",
           "format": "heatmap",
           "instant": false,
           "interval": "",
@@ -346,7 +910,7 @@
         "h": 5,
         "w": 3,
         "x": 15,
-        "y": 1
+        "y": 18
       },
       "id": 5,
       "options": {
@@ -375,11 +939,11 @@
           },
           "editorMode": "builder",
           "exemplar": false,
-          "expr": "increase(kafka_producer_errors_total{service=\"producer\"}[$__range]) / (increase(kafka_producer_sent_total{service=\"producer\"}[$__range]))",
+          "expr": "increase(kafka_producer_errors_total{instance=\"$producer_instance\"}[$__range]) / (increase(kafka_producer_sent_total{instance=\"$producer_instance\"}[$__range]))",
           "format": "heatmap",
           "instant": false,
           "interval": "",
-          "legendFormat": "Ошибки отправки",
+          "legendFormat": "Процент ошибок",
           "range": true,
           "refId": "A"
         }
@@ -415,7 +979,7 @@
         "h": 5,
         "w": 3,
         "x": 18,
-        "y": 1
+        "y": 18
       },
       "id": 6,
       "options": {
@@ -439,7 +1003,7 @@
       "targets": [
         {
           "editorMode": "builder",
-          "expr": "rate(kafka_producer_send_latency_seconds_sum{service=\"producer\"}[$__range]) / (rate(kafka_producer_send_latency_seconds_count{service=\"producer\"}[$__range]))",
+          "expr": "rate(kafka_producer_send_latency_seconds_sum{instance=\"$producer_instance\"}[$__range]) / (rate(kafka_producer_send_latency_seconds_count{instance=\"$producer_instance\"}[$__range]))",
           "legendFormat": "Средняя задержка",
           "range": true,
           "refId": "A"
@@ -476,7 +1040,7 @@
         "h": 5,
         "w": 3,
         "x": 21,
-        "y": 1
+        "y": 18
       },
       "id": 7,
       "options": {
@@ -500,7 +1064,7 @@
       "targets": [
         {
           "editorMode": "builder",
-          "expr": "histogram_quantile(0.99, rate(kafka_producer_send_latency_seconds_bucket{service=\"producer\"}[$__range]))",
+          "expr": "histogram_quantile(0.99, rate(kafka_producer_send_latency_seconds_bucket{instance=\"$producer_instance\"}[$__range]))",
           "legendFormat": "Задержка P99",
           "range": true,
           "refId": "A"
@@ -549,7 +1113,7 @@
         "h": 9,
         "w": 6,
         "x": 0,
-        "y": 6
+        "y": 23
       },
       "id": 8,
       "options": {
@@ -571,7 +1135,7 @@
       "targets": [
         {
           "editorMode": "builder",
-          "expr": "increase(kafka_producer_batch_size_sum{service=\"producer\"}[$__range]) / (increase(kafka_producer_batch_size_count{service=\"producer\"}[$__range]))",
+          "expr": "increase(kafka_producer_batch_size_sum{instance=\"$producer_instance\"}[$__range]) / (increase(kafka_producer_batch_size_count{instance=\"$producer_instance\"}[$__range]))",
           "interval": "",
           "legendFormat": "Средний размер батча",
           "range": true,
@@ -607,7 +1171,7 @@
               "tooltip": false,
               "viz": false
             },
-            "insertNulls": false,
+            "insertNulls": 3600000,
             "lineInterpolation": "smooth",
             "lineStyle": {
               "fill": "solid"
@@ -653,7 +1217,7 @@
         "h": 9,
         "w": 9,
         "x": 6,
-        "y": 6
+        "y": 23
       },
       "id": 10,
       "options": {
@@ -676,8 +1240,8 @@
       "pluginVersion": "12.4.0",
       "targets": [
         {
-          "editorMode": "code",
-          "expr": "rate(kafka_producer_sent_total{service=\"producer\"}[$__rate_interval])",
+          "editorMode": "builder",
+          "expr": "rate(kafka_producer_sent_total{instance=\"$producer_instance\"}[$__rate_interval])",
           "legendFormat": "Отправлено",
           "range": true,
           "refId": "A"
@@ -687,8 +1251,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "editorMode": "code",
-          "expr": "rate(kafka_producer_duplicates_total{service=\"producer\"}[$__rate_interval])",
+          "editorMode": "builder",
+          "expr": "rate(kafka_producer_duplicates_total{instance=\"$producer_instance\"}[$__rate_interval])",
           "instant": false,
           "legendFormat": "Дубликаты",
           "range": true,
@@ -699,8 +1263,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "editorMode": "code",
-          "expr": "rate(kafka_producer_errors_total{service=\"producer\"}[$__rate_interval])",
+          "editorMode": "builder",
+          "expr": "rate(kafka_producer_errors_total{instance=\"$producer_instance\"}[$__rate_interval])",
           "instant": false,
           "legendFormat": "Ошибки отправки",
           "range": true,
@@ -736,7 +1300,7 @@
               "tooltip": false,
               "viz": false
             },
-            "insertNulls": false,
+            "insertNulls": 3600000,
             "lineInterpolation": "smooth",
             "lineStyle": {
               "fill": "solid"
@@ -784,7 +1348,7 @@
         "h": 9,
         "w": 9,
         "x": 15,
-        "y": 6
+        "y": 23
       },
       "id": 11,
       "options": {
@@ -807,8 +1371,8 @@
       "pluginVersion": "12.4.0",
       "targets": [
         {
-          "editorMode": "code",
-          "expr": "histogram_quantile(0.50, rate(kafka_producer_send_latency_seconds_bucket{service=\"producer\"}[$__range]))*1000",
+          "editorMode": "builder",
+          "expr": "histogram_quantile(0.5, rate(kafka_producer_send_latency_seconds_bucket{instance=\"$producer_instance\"}[$__range])) * 1000",
           "legendFormat": "P50",
           "range": true,
           "refId": "A"
@@ -818,8 +1382,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "editorMode": "code",
-          "expr": "histogram_quantile(0.90, rate(kafka_producer_send_latency_seconds_bucket{service=\"producer\"}[$__range]))*1000",
+          "editorMode": "builder",
+          "expr": "histogram_quantile(0.9, rate(kafka_producer_send_latency_seconds_bucket{instance=\"$producer_instance\"}[$__range])) * 1000",
           "instant": false,
           "legendFormat": "P90",
           "range": true,
@@ -830,9 +1394,831 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "editorMode": "code",
+          "editorMode": "builder",
           "exemplar": false,
-          "expr": "histogram_quantile(0.99, rate(kafka_producer_send_latency_seconds_bucket{service=\"producer\"}[$__range]))*1000",
+          "expr": "histogram_quantile(0.99, rate(kafka_producer_send_latency_seconds_bucket{instance=\"$producer_instance\"}[$__range])) * 1000",
+          "instant": false,
+          "legendFormat": "P99",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Перцентили задержки",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "id": 12,
+      "panels": [],
+      "title": "Consumer",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "shades"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 33
+      },
+      "id": 13,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "same_as_value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "builder",
+          "exemplar": false,
+          "expr": "increase(kafka_consumer_processed_total{instance=\"$consumer_instance\"}[$__range])",
+          "format": "heatmap",
+          "instant": false,
+          "interval": "",
+          "legendFormat": "Обработано сообщений",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Обработано сообщений",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "shades"
+          },
+          "decimals": 0,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 6,
+        "y": 33
+      },
+      "id": 18,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "same_as_value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "builder",
+          "exemplar": false,
+          "expr": "increase(kafka_consumer_dlq_total{instance=\"$consumer_instance\"}[$__range])",
+          "format": "heatmap",
+          "instant": false,
+          "interval": "",
+          "legendFormat": "DLQ",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "DLQ",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "shades"
+          },
+          "decimals": 2,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 9,
+        "y": 33
+      },
+      "id": 19,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "same_as_value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "builder",
+          "exemplar": false,
+          "expr": "increase(kafka_consumer_dlq_total{instance=\"$consumer_instance\"}[$__range]) / (increase(kafka_consumer_processed_total{instance=\"$consumer_instance\"}[$__range]))",
+          "format": "heatmap",
+          "instant": false,
+          "interval": "",
+          "legendFormat": "Процент DLQ",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Процент DLQ",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "shades"
+          },
+          "decimals": 0,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 12,
+        "y": 33
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "same_as_value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "builder",
+          "exemplar": false,
+          "expr": "increase(kafka_consumer_errors_total{instance=\"$consumer_instance\"}[$__range])",
+          "format": "heatmap",
+          "instant": false,
+          "interval": "",
+          "legendFormat": "Ошибки обработки",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Ошибки обработки",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "shades"
+          },
+          "decimals": 2,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 15,
+        "y": 33
+      },
+      "id": 15,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "same_as_value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "builder",
+          "exemplar": false,
+          "expr": "increase(kafka_consumer_errors_total{instance=\"$consumer_instance\"}[$__range]) / (increase(kafka_consumer_processed_total{instance=\"$consumer_instance\"}[$__range]))",
+          "format": "heatmap",
+          "instant": false,
+          "interval": "",
+          "legendFormat": "Процент ошибок",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Процент ошибок",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 18,
+        "y": 33
+      },
+      "id": 16,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "editorMode": "builder",
+          "expr": "rate(kafka_consumer_process_latency_seconds_sum{instance=\"$consumer_instance\"}[$__range]) / (rate(kafka_consumer_process_latency_seconds_count{instance=\"$consumer_instance\"}[$__range]))",
+          "legendFormat": "Средняя задержка",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Средняя задержка",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 21,
+        "y": 33
+      },
+      "id": 17,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "editorMode": "builder",
+          "expr": "histogram_quantile(0.99, rate(kafka_consumer_process_latency_seconds_bucket{instance=\"$consumer_instance\"}[$__range]))",
+          "legendFormat": "Задержка P99",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Задержка P99",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "fieldMinMax": false,
+          "mappings": [],
+          "max": 1000,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "#EAB839",
+                "value": 800
+              },
+              {
+                "color": "red",
+                "value": 950
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 0,
+        "y": 38
+      },
+      "id": 20,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "editorMode": "builder",
+          "expr": "increase(kafka_consumer_batch_size_sum{instance=\"$consumer_instance\"}[$__range]) / (increase(kafka_consumer_batch_size_count{instance=\"$consumer_instance\"}[$__range]))",
+          "interval": "",
+          "legendFormat": "Средний размер батча",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Средний размер батча",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 5,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 3600000,
+            "lineInterpolation": "smooth",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 2,
+            "pointSize": 1,
+            "scaleDistribution": {
+              "log": 2,
+              "type": "symlog"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "fieldMinMax": false,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "#EAB839",
+                "value": 1000
+              }
+            ]
+          },
+          "unit": "mps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 9,
+        "x": 6,
+        "y": 38
+      },
+      "id": 21,
+      "options": {
+        "legend": {
+          "calcs": [
+            "min",
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "editorMode": "builder",
+          "expr": "rate(kafka_consumer_processed_total{instance=\"$consumer_instance\"}[$__rate_interval])",
+          "legendFormat": "Обработано",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "builder",
+          "expr": "rate(kafka_consumer_errors_total{instance=\"$consumer_instance\"}[$__rate_interval])",
+          "instant": false,
+          "legendFormat": "Ошибки",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "builder",
+          "expr": "rate(kafka_consumer_dlq_total{instance=\"$consumer_instance\"}[$__rate_interval])",
+          "instant": false,
+          "legendFormat": "DLQ",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Скорость обработки сообщений (msg/s)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 5,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 3600000,
+            "lineInterpolation": "smooth",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 2,
+            "pointSize": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "#EAB839",
+                "value": 200
+              },
+              {
+                "color": "dark-red",
+                "value": 750
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 9,
+        "x": 15,
+        "y": 38
+      },
+      "id": 22,
+      "options": {
+        "legend": {
+          "calcs": [
+            "min",
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.0",
+      "targets": [
+        {
+          "editorMode": "builder",
+          "expr": "histogram_quantile(0.5, rate(kafka_consumer_process_latency_seconds_bucket{instance=\"$consumer_instance\"}[$__range])) * 1000",
+          "legendFormat": "P50",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "builder",
+          "expr": "histogram_quantile(0.9, rate(kafka_consumer_process_latency_seconds_bucket{instance=\"$consumer_instance\"}[$__range])) * 1000",
+          "instant": false,
+          "legendFormat": "P90",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "builder",
+          "exemplar": false,
+          "expr": "histogram_quantile(0.99, rate(kafka_consumer_process_latency_seconds_bucket{instance=\"$consumer_instance\"}[$__range])) * 1000",
           "instant": false,
           "legendFormat": "P99",
           "range": true,
@@ -854,7 +2240,58 @@
     "aggregator"
   ],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values({job=\"producer\"},instance)",
+        "description": "",
+        "includeAll": true,
+        "label": "Producer Instance",
+        "name": "producer_instance",
+        "options": [],
+        "query": {
+          "qryType": 1,
+          "query": "label_values({job=\"producer\"},instance)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "sort": 7,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values({job=\"consumer\"},instance)",
+        "includeAll": true,
+        "label": "Consumer Instance",
+        "name": "consumer_instance",
+        "options": [],
+        "query": {
+          "qryType": 1,
+          "query": "label_values({job=\"consumer\"},instance)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "type": "query"
+      }
+    ]
   },
   "time": {
     "from": "now-30m",

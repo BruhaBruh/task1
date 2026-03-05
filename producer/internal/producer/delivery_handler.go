@@ -21,7 +21,7 @@ type deliveryHandler struct {
 
 func newDeliveryHandler(opts ...DeliveryHandlerOption) (*deliveryHandler, error) {
 	config := &DeliveryHandlerOptions{
-		logger: slog.Default(),
+		Logger: slog.Default(),
 	}
 
 	for _, opt := range opts {
@@ -33,8 +33,8 @@ func newDeliveryHandler(opts ...DeliveryHandlerOption) (*deliveryHandler, error)
 	}
 
 	return &deliveryHandler{
-		logger:  config.logger,
-		metrics: config.metrics,
+		logger:  config.Logger,
+		metrics: config.Metrics,
 
 		kafka:  config.kafka,
 		stopCh: make(chan struct{}),

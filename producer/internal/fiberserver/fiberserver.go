@@ -50,7 +50,7 @@ func (s *FiberServer) Start(_ context.Context) error {
 		Max:        100,
 		Expiration: 1 * time.Minute,
 	}))
-	s.fiber.Use(middleware.Logging(s.logger))
+	s.fiber.Use(middleware.Logging(s.logger, "/favicon.ico", "/metrics", "/health"))
 	s.fiber.Use(middleware.Validation(
 		validation.WithJSONFieldNames(),
 		validation.WithLocale(validation.EnglishLocale),
@@ -78,6 +78,7 @@ func (s *FiberServer) Stop(ctx context.Context) error {
 	go func() {
 		if err := s.fiber.ShutdownWithContext(ctx); err != nil {
 			errCh <- err
+			return
 		}
 		okCh <- struct{}{}
 	}()

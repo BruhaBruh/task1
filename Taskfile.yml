@@ -20,6 +20,21 @@ tasks:
     deps:
       - tidy-producer
     silent: true
+  tidy-consumer:
+    desc: Run go mod tidy and go mod download on consumer module
+    dir: '{{.USER_WORKING_DIR}}/consumer'
+    cmds:
+      - go mod tidy
+      - go mod download
+    silent: true
+  run-consumer:
+    desc: Run consumer
+    dir: '{{.USER_WORKING_DIR}}/consumer'
+    cmds:
+      - go run ./cmd/main.go
+    deps:
+      - tidy-consumer
+    silent: true
   docker-up:
     desc: Run docker compose up -d
     cmds:

@@ -2,13 +2,14 @@ package middleware
 
 import (
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/BruhaBruh/producer/pkg/logging"
 	"github.com/gofiber/fiber/v3"
 )
 
-func Logging(logger *slog.Logger) fiber.Handler {
+func Logging(logger *slog.Logger, ignoredPaths ...string) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		start := time.Now()
 		requestLogger := logger.With(
@@ -39,6 +40,12 @@ func Logging(logger *slog.Logger) fiber.Handler {
 		)
 		if err != nil {
 			l = l.With(slog.Any("error", err))
+		} else {
+			for _, path := range ignoredPaths {
+				if strings.HasPrefix(c.Path(), path) {
+					return err
+				}
+			}
 		}
 		l.Info("http request")
 

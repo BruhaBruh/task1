@@ -18,7 +18,7 @@ func NewHandler(toCheckReady []ready.Ready) *Handler {
 }
 
 func (h *Handler) GetLive(c fiber.Ctx) error {
-	return c.SendStatus(fiber.StatusOK)
+	return c.Status(fiber.StatusOK).SendString("OK")
 }
 
 func (h *Handler) GetReady(c fiber.Ctx) error {
@@ -37,7 +37,7 @@ func (h *Handler) GetReady(c fiber.Ctx) error {
 	wg.Wait()
 
 	if isReady {
-		return c.SendStatus(fiber.StatusOK)
+		return c.Status(fiber.StatusOK).SendString("Ready")
 	}
-	return c.SendStatus(fiber.StatusServiceUnavailable)
+	return c.Status(fiber.StatusServiceUnavailable).SendString("Not Ready")
 }

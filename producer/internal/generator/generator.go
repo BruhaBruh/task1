@@ -59,13 +59,18 @@ func (g *generator) Generate() (*model.PageViewEvent, error) {
 
 	duration := g.duration()
 
+	ip, err := g.random([]string{faker.Internet().IpV4Address(), faker.Internet().IpV6Address()})
+	if err != nil {
+		return nil, err
+	}
+
 	return &model.PageViewEvent{
 		PageID:       pageID,
 		UserID:       uuid.NewString(),
 		ViewDuration: duration,
 		Timestamp:    time.Now(),
 		UserAgent:    uarand.GetRandom(),
-		IPAddress:    faker.Internet().IpV4Address(),
+		IPAddress:    ip,
 		Region:       region,
 		IsBounce:     duration < 5000,
 	}, nil

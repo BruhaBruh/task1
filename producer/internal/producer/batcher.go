@@ -33,10 +33,11 @@ type batcher struct {
 }
 
 func newBatcher(opts ...BatcherOption) (*batcher, error) {
+
 	config := &BatcherOptions{
-		enabled: defaultBatcherEnabled,
-		size:    defaultBatcherSize,
-		timeout: defaultBatcherTimeout,
+		Enabled: defaultBatcherEnabled,
+		Size:    defaultBatcherSize,
+		Timeout: defaultBatcherTimeout,
 	}
 
 	for _, opt := range opts {
@@ -48,17 +49,18 @@ func newBatcher(opts ...BatcherOption) (*batcher, error) {
 	}
 
 	return &batcher{
-		enabled: config.enabled,
-		size:    config.size,
-		timeout: config.timeout,
-		metrics: config.metrics,
+		enabled: config.Enabled,
+
+		size:    config.Size,
+		timeout: config.Timeout,
+		metrics: config.Metrics,
 
 		produceFn: config.produceFn,
 		stopCh:    make(chan struct{}),
 
-		ch:      make(chan *kafka.Message, 2*config.size),
+		ch:      make(chan *kafka.Message, 2*config.Size),
 		flushCh: make(chan struct{}, 1),
-		queue:   make([]*kafka.Message, 0, config.size),
+		queue:   make([]*kafka.Message, 0, config.Size),
 	}, nil
 }
 

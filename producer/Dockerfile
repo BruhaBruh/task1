@@ -1,5 +1,7 @@
-# Use Debian-based image for glibc compatibility with confluent-kafka-go
-FROM golang:1.25-bookworm AS builder
+FROM golang:1.25-alpine AS builder
+
+RUN apk add --no-cache git ca-certificates tzdata \
+    build-base librdkafka-dev pkgconf
 
 WORKDIR /app
 
@@ -7,27 +9,21 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
+RUN CGO_ENABLED=1 GOOS=linux go build \
+    -ldflags="-w -s" \
+    -trimpath \
+    -tags musl \
+    -o /app/bin/producer \
+    ./cmd
 
-# CGO must be enabled for confluent-kafka-go
-RUN CGO_ENABLED=1 go build -o /app/producer ./cmd
+FROM alpine:3.19
 
-# Use slim Debian for runtime (smaller than full Debian)
-FROM debian:bookworm-slim
+RUN apk add --no-cache ca-certificates tzdata librdkafka && \
+    addgroup -S app && adduser -S app -G app
 
-WORKDIR /app
+COPY --from=builder /app/bin/producer /usr/local/bin/producer
 
-# Create non-root user for security
-RUN useradd --create-home --shell /bin/bash appuser
-
-COPY --from=builder /app/producer /app/producer
-
-# Install librdkafka runtime dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends librdkafka1 && rm -rf /var/lib/apt/lists/*
-
-# Change ownership and switch to non-root user
-RUN chown appuser:appuser /app/producer
-USER appuser
-
+USER app
 EXPOSE 8080
 
-CMD ["/app/producer"]
+ENTRYPOINT ["producer"]

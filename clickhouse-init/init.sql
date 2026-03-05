@@ -11,6 +11,7 @@ CREATE TABLE page_views_raw
     is_bounce       UInt8,
     kafka_offset    Int64,
     kafka_partition Int32,
+    raw_message     String,
     processed_time  DateTime       DEFAULT now()
 ) ENGINE = MergeTree()
 PARTITION BY toYYYYMM(event_date)
@@ -54,16 +55,6 @@ CREATE TABLE processing_errors
 PARTITION BY toYYYYMM(error_time)
 ORDER BY (error_time);
 
-CREATE TABLE page_views_raw_errors_buffer
-(
-    event_time      DateTime64(3, 'UTC') DEFAULT now(),
-    raw_message     String,
-    kafka_offset    Int64,
-    kafka_partition Int32
-) ENGINE = MergeTree()
-ORDER BY (event_time)
-TTL event_time + INTERVAL 1 DAY;
-
 CREATE MATERIALIZED VIEW page_views_raw_to_minute
 TO page_views_agg_minute
 AS
@@ -99,5 +90,5 @@ SELECT
     'validation_error' AS error_reason,
     kafka_offset,
     kafka_partition
-FROM page_views_raw_errors_buffer
+FROM page_views_raw
 WHERE raw_message != '';

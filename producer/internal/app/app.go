@@ -44,13 +44,6 @@ func New(cfg *config.Config, logger *slog.Logger) *App {
 func (a *App) Start(ctx context.Context) error {
 	eventGenerator := generator.New(&a.cfg.Generator)
 
-	if a.cfg.ServiceName != "" {
-		prometheus.DefaultRegisterer = prometheus.WrapRegistererWith(
-			prometheus.Labels{"service": a.cfg.ServiceName},
-			prometheus.DefaultRegisterer,
-		)
-	}
-
 	appMetrics := metrics.New(prometheus.DefaultRegisterer)
 
 	partitionStrategy, err := strategy.NewPartitionStrategy(strategy.PartitionStrategyType(a.cfg.PartitionStrategy))
